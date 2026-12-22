@@ -132,8 +132,8 @@ footer dt{font-weight:600;color:var(--ink-2);font-family:var(--f-num)}footer dd{
   header.top,.card,.tb{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .it .cond{-webkit-line-clamp:unset;display:block}
 }
-:root{--plan:#c9d3dd;--real:#2a78d6;--over:#c0392b;--under:#0f8a8a}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--plan:#3d4c5b;--real:#3987e5;--over:#e5675a;--under:#2bb3b3}}
+:root{--plan:#c9d3dd;--real:#2a78d6;--oc:#e8a33d;--over:#c0392b;--under:#0f8a8a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--plan:#3d4c5b;--real:#3987e5;--oc:#d99a3a;--over:#e5675a;--under:#2bb3b3}}
 header.top .seg{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35)}
 header.top .seg button{color:#fff;padding:7px 12px}
 header.top .seg button[aria-pressed="true"]{background:#fff;color:#123a5c}
@@ -161,6 +161,8 @@ td.lnk button{all:unset;cursor:pointer;font-weight:500}td.lnk button:hover{text-
 .tip{position:fixed;z-index:9;max-width:320px;white-space:normal}
 #tab td.w{min-width:200px}
 @media (max-width:560px){.hb{grid-template-columns:1fr auto}.hb .trk{grid-column:1/-1;grid-row:auto;margin-bottom:0;order:3}.hb .nm,.hb .vl{order:0}.hb{display:block}.hb>*{display:block;width:100%}.hb .vl{text-align:left;margin:2px 0 14px}.hb .vl span{display:inline;margin-left:8px}}
+.hb .trk .oc{top:8px;height:10px;background:var(--oc)}
+.stack{display:flex;flex-direction:column;gap:16px}
 </style></head><body>
 <header class="top"><div class="wrap">
   <div class="brand"><div class="logo"><img src="logo-tgs.png" alt="tgs"></div><div><div class="eyebrow">O&amp;M GPM · Gestión Operativa</div><h1>Presupuesto: plan y real</h1></div></div>
@@ -170,14 +172,16 @@ td.lnk button{all:unset;cursor:pointer;font-weight:500}td.lnk button:hover{text-
 <main class="wrap">
   <span class="lbl" id="corte"></span><div id="alertas"></div>
   <section aria-labelledby="h1r"><div class="sec-head"><div><h2 id="h1r">Resumen</h2><p id="resSub"></p></div></div><div class="grid5" id="cards"></div></section>
-  <section aria-labelledby="h2r"><div class="sec-head"><div><h2 id="h2r">Plan y real</h2><p>Tocá un centro de costo para filtrar todo el tablero.</p></div><div class="legend"><span><i style="background:var(--plan)"></i>Plan</span><span><i style="background:var(--real)"></i>Real</span></div></div>
+  <section aria-labelledby="h2r"><div class="sec-head"><div><h2 id="h2r">Plan y real</h2><p>Tocá un centro de costo para filtrar todo el tablero.</p></div><div class="legend"><span><i style="background:var(--plan)"></i>Plan</span><span><i style="background:var(--real)"></i>Real</span><span id="legOc"><i style="background:var(--oc)"></i>Compras menores por ingresar</span></div></div>
     <div class="grid2"><div class="panel"><div class="ph"><h3>Por centro de costo</h3><span class="cnt" id="cenT"></span></div><div id="chCen"></div></div>
     <div class="panel"><div class="ph"><h3>Por clasificación</h3><span class="cnt">real / plan</span></div><div id="chCla"></div></div></div></section>
   <section aria-labelledby="h3r"><div class="sec-head"><div><h2 id="h3r">Qué explica el desvío</h2><p id="devSub"></p></div></div>
     <div class="grid2"><div class="panel"><div class="ph"><h3>Cuentas por encima del plan</h3><span class="cnt" id="nUp"></span></div><div id="chUp"></div></div>
     <div class="panel"><div class="ph"><h3>Cuentas por debajo del plan</h3><span class="cnt" id="nDn"></span></div><div id="chDn"></div></div></div></section>
   <section aria-labelledby="h4r"><div class="sec-head"><div><h2 id="h4r">Clasificación por centro de costo</h2><p>USD. En desvío, positivo es gasto por encima del plan.</p></div><div class="seg" id="segMx" role="group" aria-label="Valor"><button type="button" data-v="d" aria-pressed="true">Desvío</button><button type="button" data-v="r" aria-pressed="false">Real</button><button type="button" data-v="p" aria-pressed="false">Plan</button></div></div><div class="panel tbl-wrap" id="matriz"></div></section>
-  <section aria-labelledby="h5r"><div class="sec-head"><div><h2 id="h5r">Compras pendientes de ingreso</h2><p id="pedSub"></p></div><div class="seg" id="segPed" role="group" aria-label="Compras visibles"><button type="button" data-v="p" aria-pressed="true">Pendientes</button><button type="button" data-v="i" aria-pressed="false">Ingresadas</button><button type="button" data-v="t" aria-pressed="false">Todas</button></div></div><div class="panel tbl-wrap" id="peds"></div></section>
+  <section aria-labelledby="h5r"><div class="sec-head"><div><h2 id="h5r">Pendiente de ingreso</h2><p>Solo compras sin ingreso registrado.</p></div></div>
+    <div class="stack"><div class="panel tbl-wrap"><div class="ph"><h3>Compras menores</h3><span class="cnt" id="nOc"></span></div><p class="vdesc" id="ocNota"></p><div id="tOc"></div></div>
+    <div class="panel tbl-wrap"><div class="ph"><h3>Solicitudes y pedidos</h3><span class="cnt" id="nSo"></span></div><p class="vdesc">Seguimiento sin importe: un mismo pedido puede ir a varios centros y cuentas. No cambia con el filtro de centro ni suma al current.</p><div id="tSo"></div></div></div></section>
   <section aria-labelledby="h6r"><div class="sec-head"><div><h2 id="h6r">Planilla por cuenta</h2><p id="tabSub"></p></div><div class="tools"><input type="search" id="q" placeholder="Buscar cuenta, clasificación, centro…" aria-label="Buscar"><div class="seg" id="segTab" role="group" aria-label="Filas visibles"><button type="button" data-v="t" aria-pressed="true">Todas</button><button type="button" data-v="e" aria-pressed="false">Sobre el plan</button><button type="button" data-v="s" aria-pressed="false">Sin plan</button></div><button type="button" class="btn" id="btnCsv">Exportar CSV</button><button type="button" class="btn" onclick="window.print()">Imprimir</button></div></div><div class="panel tbl-wrap" id="tab"></div></section>
 </main>
 <footer class="wrap"><h4>Criterios</h4><dl>
@@ -185,7 +189,7 @@ td.lnk button{all:unset;cursor:pointer;font-weight:500}td.lnk button:hover{text-
 <dt>Desvío</dt><dd>Real menos plan. Positivo: se gastó más que lo previsto.</dd>
 <dt>Sin plan</dt><dd>Cuenta con gasto real y sin plan cargado en ese centro de costo.</dd>
 <dt>Vencido</dt><dd>Fecha de entrega anterior a hoy y sin ingreso registrado en la columna Control.</dd>
-<dt>Proyectado</dt><dd>Real acumulado más compras de gasto pendientes con entrega dentro del ejercicio. Las inversiones no se suman.</dd></dl>
+<dt>Current</dt><dd>Real acumulado más compras menores por ingresar con entrega dentro del ejercicio. No es la columna CURRENT de SAP, que suma al real el plan pendiente.</dd></dl>
 <p id="fuenteDatos"></p></footer><div class="tip" id="tip" role="tooltip" hidden></div>
 <script>
 /* ===== FUENTE DE DATOS ===== URL /exec del Apps Script (ver Code.gs). Vacía o caída: usa la copia embebida. */
@@ -206,7 +210,7 @@ const MES=["","enero","febrero","marzo","abril","mayo","junio","julio","agosto",
 const HOY=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate());})();
 const ICON_OK='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_BAD='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.2v4.6M6 9.3v.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
-let D=null; const ST={g:"ALL",v:"a",mx:"d",p:"p",q:"",solo:"t"};
+let D=null; const ST={g:"ALL",v:"a",mx:"d",q:"",solo:"t"};
 /* Importes: número de Sheets o texto SAP ("1.234,56-") */
 function num(v){
   if(typeof v==="number") return isFinite(v)?v:0;
@@ -255,7 +259,7 @@ function normalizar(raw){
   if(new Set(pers).size>1) avisos.push("Las bajadas no son todas del mismo ejercicio y período: "+[...new Set(pers)].join(", ")+".");
   anio=anio||HOY.getFullYear(); const fin=new Date(anio,11,31);
   const items=[
-    ...objs(raw.SOLP).map(o=>({org:"Pedido",ped:S(o.pedido),solp:S(o.solp),tipo:/inv/i.test(S(o["inv o gasto"]))?"Inversión":"Gasto",det:S(o.detalle),prov:"",f:fecha(o["fecha entrega"]),ctl:S(o.control),imp:num(o["importe usd"]),g:S(o["grupo ceco"])})),
+    ...objs(raw.SOLP).map(o=>({org:"Pedido",ped:S(o.pedido),solp:S(o.solp),tipo:/inv/i.test(S(o["inv o gasto"]))?"Inversión":"Gasto",det:S(o.detalle),prov:"",f:fecha(o["fecha entrega"]),ctl:S(o.control),imp:0,g:""})),
     ...objs(raw.OC).map(o=>({org:"Compra menor",ped:S(o.oc),solp:"",tipo:"Gasto",det:S(o.detalle),prov:S(o.proveedor),f:fecha(o["fecha entrega"]),ctl:S(o.control),imp:num(o["importe usd"]),g:S(o["grupo ceco"])}))];
   /* centro 3000208 → grupo 3000202, según la columna Centros de costo */
   for(const i of items){const c=i.g&&ce.find(c=>c.g===i.g||c.c.includes(i.g));if(c) i.g=c.g;}
@@ -265,26 +269,29 @@ function normalizar(raw){
   for(const its of mp.values()){
     const nota=(its.find(i=>i.ctl)||{}).ctl||"";
     its.forEach(i=>{i.ctl=i.ctl||nota;i.ing=/ingresad[ao]s?\b/i.test(i.ctl);});
-    for(const ing of [false,true]){const p=its.filter(i=>i.ing===ing); if(!p.length) continue;
+    /* lo ya ingresado no se considera: está en el real de SAP */
+    const p=its.filter(i=>!i.ing); if(!p.length) continue;
       const f=p.map(i=>i.f).filter(Boolean).sort((a,b)=>a-b).pop()||null;
-      const est=ing?"ing":f&&f>fin?"sig":f&&f<HOY?"ven":"pla";
+      const est=f&&f>fin?"sig":f&&f<HOY?"ven":"pla";
       const cnt={};p.forEach(i=>cnt[i.det]=(cnt[i.det]||0)+1);
-      peds.push({org:p[0].org,ped:p[0].ped||"Sin pedido",solps:[...new Set(p.map(i=>i.solp).filter(Boolean))],tipo:p[0].tipo,prov:p[0].prov,det:Object.entries(cnt).map(([d,n])=>n>1?`${d} (×${n})`:d),pos:p.length,f,ctl:[...new Set(p.map(i=>i.ctl).filter(Boolean))].join(" · "),imp:p.reduce((a,i)=>a+i.imp,0),sinImp:p.filter(i=>!i.imp).length,gs:[...new Set(p.map(i=>i.g).filter(Boolean))],its:p,est});}
+      peds.push({org:p[0].org,ped:p[0].ped||"Sin pedido",solps:[...new Set(p.map(i=>i.solp).filter(Boolean))],tipo:p[0].tipo,prov:p[0].prov,det:Object.entries(cnt).map(([d,n])=>n>1?`${d} (×${n})`:d),pos:p.length,f,ctl:[...new Set(p.map(i=>i.ctl).filter(Boolean))].join(" · "),imp:p.reduce((a,i)=>a+i.imp,0),sinImp:p.filter(i=>!i.imp).length,gs:[...new Set(p.map(i=>i.g).filter(Boolean))],its:p,est});
   }
   return {ce,ctas,anio,per:per||12,em,avisos,peds};
 }
-const EST={ven:{n:"Vencido",c:"bad",o:0},pla:{n:"En plazo",c:"warn",o:1},sig:{n:"Pasa al año próximo",c:"na",o:2},ing:{n:"Ingresado",c:"ok",o:3}};
+const EST={ven:{n:"Vencido",c:"bad",o:0},pla:{n:"En plazo",c:"warn",o:1},sig:{n:"Pasa al año próximo",c:"na",o:2}};
 const P=x=>ST.v==="a"?x.pa:x.pm, R=x=>ST.v==="a"?x.ra:x.rm;
 const nomG=g=>(D.ce.find(c=>c.g===g)||{n:g}).n;
 const sel=()=>D.ctas.filter(x=>ST.g==="ALL"||x.g===ST.g);
+/* Compras menores por ingresar dentro del ejercicio: real + esto = current */
+const ocG=g=>suma(D.peds.filter(p=>p.org==="Compra menor"&&p.est!=="sig"&&(g==="ALL"||p.gs.includes(g))),p=>p.imp);
 const suma=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 function agrupar(a,k){const m=new Map();for(const x of a){const q=k(x);if(!m.has(q))m.set(q,{k:q,p:0,r:0,xs:[]});const o=m.get(q);o.p+=P(x);o.r+=R(x);o.xs.push(x);}return[...m.values()].map(o=>({...o,d:o.r-o.p})).filter(o=>o.p||o.r);}
 const stat=(ok,t)=>`<span class="stat ${ok?"ok":"bad"}">${ok?ICON_OK:ICON_BAD}${t}</span>`;
 function bullets(rows,click){
-  const mx=Math.max(1,...rows.flatMap(o=>[o.p,o.r]));
-  return '<div class="hb">'+rows.map(o=>{const n=click?`<button type="button" class="nm" data-g="${esc(o.k)}">${esc(o.n)}</button>`:`<span class="nm">${esc(o.n)}</span>`;
-    const tip=`<b>${esc(o.n)}</b><br>Plan: ${usd(o.p)}<br>Real: ${usd(o.r)}<br>Desvío: ${sg(o.d)}`;
-    return `${n}<div class="trk" tabindex="0" data-tip="${esc(tip)}"><i class="pl" style="width:${Math.max(0,o.p)/mx*100}%"></i><i class="re" style="width:${Math.max(0,o.r)/mx*100}%"></i></div><div class="vl">${usd(o.r)}${o.p?` / ${usd(o.p)}`:""}<span class="${o.d>0?"o":"u2"}">${o.p?`${sg(o.d)} · ${pct(o.r,o.p)}`:"Sin plan"}</span></div>`;}).join("")+"</div>";
+  const mx=Math.max(1,...rows.flatMap(o=>[o.p,o.r+(o.oc||0)]));
+  return '<div class="hb">'+rows.map(o=>{const n=click&&o.ok?`<button type="button" class="nm" data-g="${esc(o.k)}">${esc(o.n)}</button>`:`<span class="nm">${esc(o.n)}</span>`;
+    const tip=`<b>${esc(o.n)}</b><br>Plan: ${usd(o.p)}<br>Real: ${usd(o.r)}<br>Desvío: ${sg(o.d)}`+(o.oc?`<br>Compras menores por ingresar: ${usd(o.oc)}<br>Current: ${usd(o.r+o.oc)}`:"");
+    return `${n}<div class="trk" tabindex="0" data-tip="${esc(tip)}"><i class="pl" style="width:${Math.max(0,o.p)/mx*100}%"></i><i class="oc" style="width:${o.oc?Math.max(0,o.r+o.oc)/mx*100:0}%"></i><i class="re" style="width:${Math.max(0,o.r)/mx*100}%"></i></div><div class="vl">${usd(o.r)}${o.p?` / ${usd(o.p)}`:""}<span class="${o.d>0?"o":"u2"}">${o.p?`${sg(o.d)} · ${pct(o.r,o.p)}`:"Sin plan"}</span>${o.oc?`<span>Current ${usd(o.r+o.oc)}</span>`:""}</div>`;}).join("")+"</div>";
 }
 function desvios(rows,mx,col){
   if(!rows.length) return '<div class="empty">Sin cuentas en esta condición.</div>';
@@ -295,8 +302,7 @@ function desvios(rows,mx,col){
 function render(){
   const a=sel(), pa=suma(a,x=>x.pa), ra=suma(a,x=>x.ra), pt=suma(a,x=>x.pt), pm=suma(a,x=>x.pm), rm=suma(a,x=>x.rm), d=ra-pa;
   const sp=a.filter(x=>!x.pa&&x.ra), spT=suma(sp,x=>x.ra), mes=MES[D.per]||"período "+D.per;
-  const gPed=D.peds.filter(p=>ST.g==="ALL"||p.gs.includes(ST.g)), pen=gPed.filter(p=>p.est!=="ing"), sinG=D.peds.every(p=>!p.gs.length);
-  const pg=pen.filter(p=>p.tipo==="Gasto"&&p.est!=="sig"), impP=suma(pg,p=>p.imp), faltan=suma(pg,p=>p.sinImp);
+  const oc=ocG(ST.g), cu=ra+oc;
   $("corte").textContent=`Ejercicio ${D.anio} · acumulado a ${mes}${D.em?" · bajada SAP del "+fdate(D.em):""} · USD`;
   $("alertas").innerHTML=D.avisos.length?`<div class="alerta">${D.avisos.map(esc).join("<br>")}</div>`:"";
   $("resSub").textContent=(ST.g==="ALL"?"Todos los centros de costo":`${nomG(ST.g)} · CeCo ${(D.ce.find(c=>c.g===ST.g)||{}).c}`)+". Gastos sin costo laboral.";
@@ -306,11 +312,12 @@ function render(){
     card("g2","Real acumulado",usd(ra)+"<small>USD</small>","",[["Ejecución del plan",pct(ra,pa)],[`Real de ${mes}`,usd(rm)]])+
     card("g3","Desvío",sg(d)+"<small>USD</small>",stat(d<=0,d<=0?"Dentro del plan":pa?`${nf.format(d/pa*100)} % sobre el plan`:"Sin plan cargado"),[[`Desvío de ${mes}`,sg(rm-pm)]])+
     card("g4","Gasto sin plan",usd(spT)+"<small>USD</small>","",[["Parte del real",pct(spT,ra)],["Cuentas sin plan",sp.length]])+
-    card("g5","Pendiente de ingreso",(ST.g!=="ALL"&&sinG)?"—":impP?usd(impP)+"<small>USD</small>":pen.length+`<small>${pen.length===1?"compra":"compras"}</small>`,"",
-      (ST.g!=="ALL"&&sinG)?[["Sin centro asignado",""]]:impP?[[faltan?"Proyectado parcial":"Cierre proyectado",usd(ra+impP)],["Posiciones sin importe",faltan]]:[["Entrega vencida",pen.filter(p=>p.est==="ven").length],["Importe","sin cargar"]]);
+    card("g5","Current",usd(cu)+"<small>USD</small>","",[["Compras menores por ingresar",usd(oc)],["Desvío con el plan anual",sg(cu-pt)]]);
   /* centros */
   $("cenT").textContent=ST.v==="a"?"Acumulado":"Mes de "+mes;
-  const cen=D.ce.map(c=>{const xs=D.ctas.filter(x=>x.g===c.g),p=suma(xs,P),r=suma(xs,R);return{k:c.g,n:c.n,p,r,d:r-p};});
+  const cen=D.ce.map(c=>{const xs=D.ctas.filter(x=>x.g===c.g),p=suma(xs,P),r=suma(xs,R);return{k:c.g,n:c.n,p,r,d:r-p,oc:ST.v==="a"?ocG(c.g):0,ok:1};});
+  if(ST.v==="a") for(const g of new Set(D.peds.flatMap(p=>p.gs))) if(!D.ce.some(c=>c.g===g)&&ocG(g)) cen.push({k:g,n:g+" (sin bajada)",p:0,r:0,d:0,oc:ocG(g)});
+  $("legOc").hidden=ST.v!=="a";
   $("chCen").innerHTML=bullets(cen,true);
   const cl=agrupar(a,x=>x.clas).map(o=>({...o,n:o.k})).sort((x,y)=>Math.max(y.p,y.r)-Math.max(x.p,x.r));
   $("chCla").innerHTML=cl.length?bullets(cl):'<div class="empty">Sin movimientos.</div>';
@@ -325,17 +332,22 @@ function render(){
   const gs=ST.g==="ALL"?D.ce:D.ce.filter(c=>c.g===ST.g), cel=(p,r)=>{if(!p&&!r) return '<td class="n">·</td>';const v=ST.mx==="d"?r-p:ST.mx==="r"?r:p;return `<td class="n ${ST.mx==="d"?(v>0.5?"o":v<-0.5?"u2":""):""}">${ST.mx==="d"?sg(v):usd(v)}</td>`;};
   const fila=(n,xs,cls)=>`<tr class="${cls||""}"><td>${esc(n)}</td>${gs.map(c=>{const y=xs.filter(x=>x.g===c.g);return cel(suma(y,P),suma(y,R));}).join("")}${gs.length>1?cel(suma(xs,P),suma(xs,R)):""}</tr>`;
   $("matriz").innerHTML=`<table class="mxp"><thead><tr><th>Clasificación</th>${gs.map(c=>`<th class="n">${esc(c.n)}</th>`).join("")}${gs.length>1?'<th class="n">Total</th>':""}</tr></thead><tbody>${cl.map(o=>fila(o.k,o.xs)).join("")}${fila("Total",a,"tot")}</tbody></table>`;
-  rPed(gPed,sinG); rTab();
+  rPed(); rTab();
 }
-function rPed(gPed,sinG){
-  const sinC=D.peds.filter(p=>p.est!=="ing"&&!p.gs.length).length, fuera=[...new Set(D.peds.flatMap(p=>p.gs))].filter(g=>!D.ce.some(c=>c.g===g));
-  const n=k=>gPed.filter(p=>p.est===k).length;
-  $("pedSub").textContent=ST.g!=="ALL"&&sinG?"Las compras todavía no tienen centro de costo asignado en la base; se muestran con el filtro en Todos.":`Estado según la columna Control y la fecha de entrega. ${n("ven")} con entrega vencida, ${n("pla")} en plazo, ${n("sig")} con entrega después del cierre y ${n("ing")} ya ingresados.`+(sinC&&ST.g!=="ALL"?` Hay ${sinC} ${sinC===1?"compra pendiente":"compras pendientes"} sin centro asignado que no ${sinC===1?"entra":"entran"} en este filtro.`:"")+(ST.g==="ALL"&&fuera.length?` Hay compras de ${fuera.join(", ")}, sin bajada GR55 en la base.`:"");
-  const f=gPed.filter(p=>ST.p==="t"||(ST.p==="p"?p.est!=="ing":p.est==="ing")).sort((a,b)=>EST[a.est].o-EST[b.est].o||(a.f||0)-(b.f||0));
-  const hi=D.peds.some(p=>p.imp);
-  $("peds").innerHTML=f.length?`<table><thead><tr><th>Estado</th><th>Pedido / OC</th><th>Detalle</th><th>Entrega</th><th>Centro</th><th>Tipo</th>${hi?'<th class="n">USD</th>':""}<th>Seguimiento</th></tr></thead><tbody>${f.map(p=>{
+function tabla(f,oc,vacio){
+  if(!f.length) return `<div class="empty">${vacio}</div>`;
+  f=[...f].sort((a,b)=>EST[a.est].o-EST[b.est].o||(a.f||0)-(b.f||0));
+  return `<table><thead><tr><th>Estado</th><th>${oc?"OC":"Pedido"}</th><th>Detalle</th><th>Entrega</th>${oc?'<th>Centro</th><th class="n">USD</th>':"<th>Tipo</th>"}<th>Seguimiento</th></tr></thead><tbody>${f.map(p=>{
     const dias=p.est==="ven"?Math.round((HOY-p.f)/864e5):0,e=EST[p.est],nm=p.est==="sig"?"Pasa a "+(D.anio+1):e.n;
-    return `<tr><td><span class="stat ${e.c}">${nm}</span></td><td class="nw">${esc(p.ped)}<div class="sub">${p.org}${p.solps.length?" · SolP "+esc(p.solps.length>1?p.solps[0]+" +"+(p.solps.length-1):p.solps[0]):""}</div></td><td class="w">${esc(p.det.slice(0,4).join(", "))}${p.det.length>4?` y ${p.det.length-4} más`:""}${p.prov?`<div class="sub">${esc(p.prov)}</div>`:""}</td><td class="nw">${fdate(p.f)}${dias?`<div class="sub">hace ${dias} ${dias===1?"día":"días"}</div>`:""}</td><td>${p.gs.length?esc(p.gs.map(nomG).join(", ")):"—"}</td><td>${p.tipo}</td>${hi?`<td class="n">${p.imp?usd(p.imp):"—"}</td>`:""}<td class="w">${esc(p.ctl)||'<span class="hint">Sin novedad cargada</span>'}</td></tr>`;}).join("")}</tbody></table>`:'<div class="empty">Sin compras para mostrar.</div>';
+    return `<tr><td><span class="stat ${e.c}">${nm}</span></td><td class="nw">${esc(p.ped)}${p.solps.length?`<div class="sub">SolP ${p.solps.map(esc).join("<br>SolP ")}</div>`:""}</td><td class="w">${esc(p.det.slice(0,4).join(", "))}${p.det.length>4?` y ${p.det.length-4} más`:""}${p.prov?`<div class="sub">${esc(p.prov)}</div>`:""}</td><td class="nw">${fdate(p.f)}${dias?`<div class="sub">hace ${dias} ${dias===1?"día":"días"}</div>`:""}</td>${oc?`<td>${p.gs.length?esc(p.gs.map(nomG).join(", ")):"—"}</td><td class="n">${p.imp?usd(p.imp):"Sin importe"}</td>`:`<td>${p.tipo}</td>`}<td class="w">${esc(p.ctl)||'<span class="hint">Sin novedad cargada</span>'}</td></tr>`;}).join("")}</tbody></table>`;
+}
+function rPed(){
+  const oc=D.peds.filter(p=>p.org==="Compra menor"&&(ST.g==="ALL"||p.gs.includes(ST.g))), so=D.peds.filter(p=>p.org==="Pedido");
+  const cnt=a=>["ven","pla","sig"].map(k=>[a.filter(p=>p.est===k).length,k]).filter(x=>x[0]).map(([n,k])=>`${n} ${{ven:n===1?"vencida":"vencidas",pla:"en plazo",sig:(n===1?"pasa":"pasan")+" a "+(D.anio+1)}[k]}`).join(" · ");
+  const sig=suma(oc.filter(p=>p.est==="sig"),p=>p.imp);
+  $("nOc").textContent=cnt(oc); $("nSo").textContent=cnt(so);
+  $("ocNota").textContent=oc.length?`Suma al current: ${usd(ocG(ST.g))} USD.`+(sig?` Quedan afuera ${usd(sig)} USD con entrega en ${D.anio+1}.`:""):"";
+  $("tOc").innerHTML=tabla(oc,true,"Sin compras menores pendientes en este centro."); $("tSo").innerHTML=tabla(so,false,"Sin pedidos pendientes de ingreso.");
 }
 function filas(){const q=nkey(ST.q);return sel().filter(x=>(P(x)||R(x))&&(ST.solo==="t"||(ST.solo==="e"?R(x)-P(x)>0.5:!P(x)))&&(!q||nkey([x.cta,x.nom,x.clas,nomG(x.g),x.g].join(" ")).includes(q))).sort((a,b)=>(R(b)-P(b))-(R(a)-P(a)));}
 function rTab(){
@@ -348,7 +360,7 @@ function csv(){
   const L=[["Grupo CeCo","Centro","Clasificación","Cuenta","Denominación","Plan","Real","Desvío"].join(";"),...filas().map(x=>[x.g,t(nomG(x.g)),t(x.clas),x.cta,t(x.nom),n(P(x)),n(R(x)),n(R(x)-P(x))].join(";"))];
   const u=URL.createObjectURL(new Blob(["\ufeff"+L.join("\r\n")],{type:"text/csv;charset=utf-8"})),k=document.createElement("a");k.href=u;k.download=`presupuesto_${D.anio}_${String(D.per).padStart(2,"0")}.csv`;k.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
-const segs={segV:"v",segMx:"mx",segPed:"p",segTab:"solo"};
+const segs={segV:"v",segMx:"mx",segTab:"solo"};
 for(const [id,k] of Object.entries(segs)) $(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ST[k]=b.dataset.v;$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
 $("selG").addEventListener("change",e=>{ST.g=e.target.value;render();});
 $("chCen").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;ST.g=ST.g===b.dataset.g?"ALL":b.dataset.g;$("selG").value=ST.g;render();});
