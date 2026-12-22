@@ -4,6 +4,7 @@ Plan y real del presupuesto por centro de costo y cuenta, más las compras pendi
 
 ## Qué muestra
 - **Resumen**: plan, real, desvío, gasto sin plan y current.
+- **Real contra los dos planes**: plan original (2025) y revisión de agosto de 2026, por centro de costo.
 - **Plan y real** por centro de costo y por clasificación. Tocar un centro filtra el tablero.
 - **Qué explica el desvío**: cuentas por encima y por debajo del plan.
 - **Clasificación por centro de costo**: desvío, real o plan.
@@ -23,6 +24,7 @@ Google Sheets con las pestañas:
 - Una pestaña por grupo (`3000102`, `3000103`, `3000202`, `3000212`, `3000222`, `3000232`, `3000242`) con la bajada completa de SAP pegada en A1.
 - `SOLP`: SolP, INV o Gasto, DETALLE, Pedido, Fecha entrega, Control. Sin importe ni centro: un pedido puede ir a varios centros y cuentas.
 - `OC`: OC, Proveedor, Detalle, Fecha entrega, Control, Importe USD, Grupo CeCo.
+- `Plan Original` y `Rev Agosto26`: una fila por tarea y mes, montos en pesos (SECTOR, CENTRO_COSTO, CUENTA, PERIODO, MONTO).
 
 ## Puesta en marcha
 1. Subir la base a Drive y guardarla como Google Sheets.
@@ -37,6 +39,9 @@ Google Sheets con las pestañas:
 El tablero avisa si una pestaña tiene pegado otro grupo, si los períodos no coinciden o si la suma de cuentas no da el total de SAP.
 
 ## Criterios
+- **Revisión agosto** = plan de la GR55. Coincide cuenta por cuenta con `Rev Agosto26` sin costo laboral; SAP la convirtió a unos 1.073 $/USD y la columna USD de la pestaña usa 1.181.
+- **Plan original** = `Plan Original` en pesos ÷ `TC_PLAN` (1.073, en `index.html`), sin cuentas 711xxxx. Se puede comparar desde mayo (inicio de los centros 3000xxx) o desde enero.
+- Un centro con plan y sin bajada GR55 se muestra aparte y no suma al plan total.
 - **Desvío** = real − plan. Positivo es gasto por encima del plan.
 - **Sin plan** = cuenta con real y sin plan acumulado en ese centro.
 - **Ingresado**: la columna Control dice "Ingresada/s"; no se considera. Una posición con Control vacío toma la nota de otra posición del mismo pedido.
