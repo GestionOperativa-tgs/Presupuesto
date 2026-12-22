@@ -1,0 +1,45 @@
+# Tablero de Presupuesto · O&M GPM
+
+Plan y real del presupuesto por centro de costo y cuenta, más las compras pendientes de ingreso. Uso interno de tgs: no se incorpora al portal de tableros.
+
+## Qué muestra
+- **Resumen**: plan, real, desvío, gasto sin plan y pendiente de ingreso.
+- **Plan y real** por centro de costo y por clasificación. Tocar un centro filtra el tablero.
+- **Qué explica el desvío**: cuentas por encima y por debajo del plan.
+- **Clasificación por centro de costo**: desvío, real o plan.
+- **Compras pendientes de ingreso**: vencidas, en plazo, las que pasan al año siguiente e ingresadas.
+- **Planilla por cuenta** con buscador y exportación a CSV.
+
+La vista cambia entre acumulado y mes del período bajado.
+
+## Archivos
+- `index.html`: el tablero, con catálogos de nombres y copia embebida de los datos.
+- `Code.gs`: Apps Script que expone el Google Sheets como JSON.
+- `logo-tgs.png`: logo.
+
+## Fuente de datos
+Google Sheets con las pestañas:
+- `CECOS`: Grupo, Nombre, Tipo, Centros de costo.
+- Una pestaña por grupo (`3000102`, `3000103`, `3000202`, `3000212`, `3000222`, `3000232`, `3000242`) con la bajada completa de SAP pegada en A1.
+- `SOLP`: SolP, INV o Gasto, DETALLE, Pedido, Fecha entrega, Control, Importe USD, Grupo CeCo.
+- `OC`: OC, Proveedor, Detalle, Fecha entrega, Control, Importe USD, Grupo CeCo.
+
+## Puesta en marcha
+1. Subir la base a Drive y guardarla como Google Sheets.
+2. Extensiones > Apps Script: pegar `Code.gs` e implementar como aplicación web (Ejecutar como: Yo · Acceso: Cualquier usuario).
+3. Copiar la URL `/exec` en `FUENTE.appsScriptUrl`, en `index.html`.
+
+## Carga mensual
+1. SAP: GR55 > grupo de informes CO82 > cada grupo de centro de costo, con el grupo de clases de coste `CPGTOS.SCL` y el período del mes.
+2. Borrar el contenido de la pestaña del grupo y pegar la bajada completa, incluidos los renglones de título.
+3. Actualizar `SOLP` y `OC`.
+
+El tablero avisa si una pestaña tiene pegado otro grupo, si los períodos no coinciden o si la suma de cuentas no da el total de SAP.
+
+## Criterios
+- **Desvío** = real − plan. Positivo es gasto por encima del plan.
+- **Sin plan** = cuenta con real y sin plan acumulado en ese centro.
+- **Ingresado**: la columna Control dice "Ingresada/s". Una posición con Control vacío toma la nota de otra posición del mismo pedido.
+- **Vencido**: fecha de entrega anterior a hoy y sin ingreso.
+- **Cierre proyectado** = real + importes pendientes de gasto con entrega dentro del ejercicio. No suma inversiones. Aparece al cargar `Importe USD`.
+- La columna CURRENT de SAP no se usa: suma el plan completo del mes en curso al real que ya incluye parte de ese mes.
