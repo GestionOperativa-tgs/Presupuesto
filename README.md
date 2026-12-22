@@ -20,8 +20,8 @@ La vista cambia entre acumulado y mes del período bajado.
 
 ## Fuente de datos
 Google Sheets con las pestañas:
-- `CECOS`: Grupo, Nombre, Tipo, Centros de costo.
-- Una pestaña por grupo (`3000102`, `3000103`, `3000202`, `3000212`, `3000222`, `3000232`, `3000242`) con la bajada completa de SAP pegada en A1.
+- `CECOS`: Grupo, Nombre, Tipo, Centros de costo. Un grupo con pestaña y sin fila acá se incluye igual.
+- Una pestaña por grupo (`3000102`, `3000103`, `3000202`, `3000212`, `3000222`, `3000232`, `3000242`, `3000302`) con la bajada completa de SAP pegada en A1.
 - `SOLP`: SolP, INV o Gasto, DETALLE, Pedido, Fecha entrega, Control. Sin importe ni centro: un pedido puede ir a varios centros y cuentas.
 - `OC`: OC, Proveedor, Detalle, Fecha entrega, Control, Importe USD, Grupo CeCo.
 - `Plan Original` y `Rev Agosto26`: una fila por tarea y mes, montos en pesos (SECTOR, CENTRO_COSTO, CUENTA, PERIODO, MONTO).
@@ -40,7 +40,7 @@ El tablero avisa si una pestaña tiene pegado otro grupo, si los períodos no co
 
 ## Criterios
 - **Revisión agosto** = plan de la GR55. Coincide cuenta por cuenta con `Rev Agosto26` sin costo laboral; SAP la convirtió a unos 1.073 $/USD y la columna USD de la pestaña usa 1.181.
-- **Plan original** = `Plan Original` en pesos ÷ `TC_PLAN` (1.073, en `index.html`), sin cuentas 711xxxx. Se puede comparar desde mayo (inicio de los centros 3000xxx) o desde enero.
+- **Plan original** = `Plan Original` en pesos ÷ `TC_PLAN` (1.073, en `index.html`), sin cuentas 711xxxx. Se compara desde mayo (`INICIO`), cuando empieza el gasto en los centros 3000xxx; lo de enero a abril quedó en los CC 17xx de tgsa.
 - Un centro con plan y sin bajada GR55 se muestra aparte y no suma al plan total.
 - **Desvío** = real − plan. Positivo es gasto por encima del plan.
 - **Sin plan** = cuenta con real y sin plan acumulado en ese centro.

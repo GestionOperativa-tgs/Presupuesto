@@ -4,7 +4,7 @@
  * Implementar > Nueva implementación > Aplicación web
  *   Ejecutar como: Yo · Quién tiene acceso: Cualquier usuario
  * Copiar la URL /exec en FUENTE.appsScriptUrl dentro de index.html.
- * Los grupos de centro de costo salen de la pestaña CECOS: cada uno tiene su pestaña con la bajada GR55.
+ * Toma como bajada GR55 toda pestaña cuyo nombre sea un número de grupo (7 dígitos). CECOS solo aporta los nombres.
  */
 function doGet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -22,6 +22,7 @@ function doGet() {
   };
   const out = { CECOS: leer('CECOS'), GR55: {}, SOLP: leer('SOLP'), OC: leer('OC'),
     PLAN_ORIGINAL: plan('Plan Original'), REV_AGOSTO: plan('Rev Agosto26'), generado: new Date().toISOString() };
-  out.CECOS.slice(1).forEach(r => { const g = String(r[0]).trim(); if (g) out.GR55[g] = leer(g); });
+  // Toda pestaña cuyo nombre sea un número de grupo (7 dígitos) es una bajada GR55
+  ss.getSheets().map(s => s.getName().trim()).filter(n => /^\d{7}$/.test(n)).forEach(n => { out.GR55[n] = leer(n); });
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
