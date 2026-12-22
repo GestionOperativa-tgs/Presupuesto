@@ -291,7 +291,7 @@ function bullets(rows,click){
   const mx=Math.max(1,...rows.flatMap(o=>[o.p,o.r+(o.oc||0)]));
   return '<div class="hb">'+rows.map(o=>{const n=click&&o.ok?`<button type="button" class="nm" data-g="${esc(o.k)}">${esc(o.n)}</button>`:`<span class="nm">${esc(o.n)}</span>`;
     const tip=`<b>${esc(o.n)}</b><br>Plan: ${usd(o.p)}<br>Real: ${usd(o.r)}<br>Desvío: ${sg(o.d)}`+(o.oc?`<br>Compras menores por ingresar: ${usd(o.oc)}<br>Current: ${usd(o.r+o.oc)}`:"");
-    return `${n}<div class="trk" tabindex="0" data-tip="${esc(tip)}"><i class="pl" style="width:${Math.max(0,o.p)/mx*100}%"></i><i class="oc" style="width:${o.oc?Math.max(0,o.r+o.oc)/mx*100:0}%"></i><i class="re" style="width:${Math.max(0,o.r)/mx*100}%"></i></div><div class="vl">${usd(o.r)}${o.p?` / ${usd(o.p)}`:""}<span class="${o.d>0?"o":"u2"}">${o.p?`${sg(o.d)} · ${pct(o.r,o.p)}`:"Sin plan"}</span>${o.oc?`<span>Current ${usd(o.r+o.oc)}</span>`:""}</div>`;}).join("")+"</div>";
+    return `${n}<div class="trk" tabindex="0" data-tip="${esc(tip)}"><i class="pl" style="width:${Math.max(0,o.p)/mx*100}%"></i><i class="oc" style="width:${o.oc?Math.max(0,o.r+o.oc)/mx*100:0}%"></i><i class="re" style="width:${Math.max(0,o.r)/mx*100}%"></i></div><div class="vl">${o.pend?`${usd(o.oc)}<span>Pendiente de ingreso</span></div>`:`${usd(o.r)}${o.p?` / ${usd(o.p)}`:""}<span class="${o.d>0?"o":"u2"}">${o.p?`${sg(o.d)} · ${pct(o.r,o.p)}`:"Sin plan"}</span>${o.oc?`<span>Current ${usd(o.r+o.oc)}</span>`:""}</div>`}`;}).join("")+"</div>";
 }
 function desvios(rows,mx,col){
   if(!rows.length) return '<div class="empty">Sin cuentas en esta condición.</div>';
@@ -316,7 +316,7 @@ function render(){
   /* centros */
   $("cenT").textContent=ST.v==="a"?"Acumulado":"Mes de "+mes;
   const cen=D.ce.map(c=>{const xs=D.ctas.filter(x=>x.g===c.g),p=suma(xs,P),r=suma(xs,R);return{k:c.g,n:c.n,p,r,d:r-p,oc:ST.v==="a"?ocG(c.g):0,ok:1};});
-  if(ST.v==="a") for(const g of new Set(D.peds.flatMap(p=>p.gs))) if(!D.ce.some(c=>c.g===g)&&ocG(g)) cen.push({k:g,n:g+" (sin bajada)",p:0,r:0,d:0,oc:ocG(g)});
+  if(ST.v==="a") for(const g of new Set(D.peds.flatMap(p=>p.gs))) if(!D.ce.some(c=>c.g===g)&&ocG(g)) cen.push({k:g,n:"CeCo "+g,pend:1,p:0,r:0,d:0,oc:ocG(g)});
   $("legOc").hidden=ST.v!=="a";
   $("chCen").innerHTML=bullets(cen,true);
   const cl=agrupar(a,x=>x.clas).map(o=>({...o,n:o.k})).sort((x,y)=>Math.max(y.p,y.r)-Math.max(x.p,x.r));
