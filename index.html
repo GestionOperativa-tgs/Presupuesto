@@ -170,6 +170,8 @@ footer dl{grid-template-columns:minmax(90px,max-content) 1fr}
 .col{display:flex;flex-direction:column;align-items:center;gap:4px}.cb{display:flex;flex-direction:column;gap:2px;width:100%;max-width:46px}.cb i{display:block;border-radius:3px 3px 0 0}.cb i+i{border-radius:0}
 .ct{font:500 11px var(--f-num);color:var(--ink-2)}.cm{font:500 12px var(--f-body);color:var(--ink-3)}
 @media (max-width:560px){.cols{gap:3px}.ct{font-size:9px}.cm{font-size:10px}}
+.gl{width:13px;height:13px;color:var(--p4);margin-left:6px;vertical-align:-2px}
+[data-tip]{cursor:help}
 </style></head><body>
 <header class="top"><div class="wrap">
   <div class="brand"><div class="logo"><img src="logo-tgs.png" alt="tgs"></div><div><div class="eyebrow">O&amp;M GPM · Gestión Operativa</div><h1>Presupuesto: plan y real</h1></div></div>
@@ -184,7 +186,7 @@ footer dl{grid-template-columns:minmax(90px,max-content) 1fr}
   <section aria-labelledby="h2r"><div class="sec-head"><div><h2 id="h2r">Plan y real</h2><p>Tocá un centro de costo para filtrar todo el tablero.</p></div><div class="legend"><span><i style="background:var(--plan)"></i>Plan</span><span><i style="background:var(--real)"></i>Real</span><span id="legOc"><i style="background:var(--oc)"></i>Compras menores por ingresar</span></div></div>
     <div class="grid2"><div class="panel"><div class="ph"><h3>Por centro de costo</h3><span class="cnt" id="cenT"></span></div><div id="chCen"></div></div>
     <div class="panel"><div class="ph"><h3>Por clasificación</h3><span class="cnt">real / plan</span></div><div id="chCla"></div></div></div></section>
-  <section aria-labelledby="h3r"><div class="sec-head"><div><h2 id="h3r">Qué explica el desvío</h2><p id="devSub"></p></div></div>
+  <section aria-labelledby="h3r"><div class="sec-head"><div><h2 id="h3r">Qué explica el desvío</h2><p id="devSub"></p><p>Pasá el mouse sobre una cuenta para ver el detalle y el comentario.</p></div></div>
     <div class="grid2"><div class="panel"><div class="ph"><h3>Cuentas por encima del plan</h3><span class="cnt" id="nUp"></span></div><div id="chUp"></div></div>
     <div class="panel"><div class="ph"><h3>Cuentas por debajo del plan</h3><span class="cnt" id="nDn"></span></div><div id="chDn"></div></div></div></section>
   <section aria-labelledby="h4r"><div class="sec-head"><div><h2 id="h4r">Clasificación por centro de costo</h2><p>USD. En desvío, positivo es gasto por encima del plan.</p></div><div class="seg" id="segMx" role="group" aria-label="Valor"><button type="button" data-v="d" aria-pressed="true">Desvío</button><button type="button" data-v="r" aria-pressed="false">Real</button><button type="button" data-v="p" aria-pressed="false">Plan</button></div></div><div class="panel tbl-wrap" id="matriz"></div></section>
@@ -295,7 +297,11 @@ function conOriginal(){
   return out;
 }
 /* Real desde agosto: acumulado de SAP menos lo registrado hasta julio (REAL_JUL) */
-function conRevision(){return D.sap.map(x=>({...x,ra:x.ra-(D.anio===2026&&D.per>7?REAL_JUL[x.g+"|"+x.cta]||0:0)}));}
+function conRevision(){return D.sap.map(x=>{const j=D.anio===2026&&D.per>7?REAL_JUL[x.g+"|"+x.cta]||0:0, r=x.ra-j;return {...x,ra:j&&Math.abs(r)<5?0:r};});} /* menos de 5 USD: diferencia de conversión del histórico */
+/* Comentarios por grupo y cuenta (pestaña COMENTARIOS) */
+const com=(g,c)=>D.com.get(g+"|"+c)||"";
+function notas(xs){return xs.filter(x=>com(x.g,x.cta)).map(x=>`<br><b>${esc(nomG(x.g))}:</b> ${esc(com(x.g,x.cta))}`).join("");}
+const GLOBO='<svg class="gl" viewBox="0 0 12 12" aria-label="Con comentario"><path d="M2 2h8v6H6L3.5 10V8H2z" fill="currentColor"/></svg>';
 const NB={r:"Revisión agosto",o:"Plan original"};
 function normalizar(raw){
   const avisos=[], ce=objs(raw.CECOS).map(o=>({g:S(o.grupo),n:S(o.nombre),t:S(o.tipo),c:S(o["centros de costo"])})).filter(o=>o.g);
@@ -328,7 +334,7 @@ function normalizar(raw){
       peds.push({org:p[0].org,ped:p[0].ped||"Sin pedido",solps:[...new Set(p.map(i=>i.solp).filter(Boolean))],tipo:p[0].tipo,prov:p[0].prov,det:Object.entries(cnt).map(([d,n])=>n>1?`${d} (×${n})`:d),pos:p.length,f,ctl:[...new Set(p.map(i=>i.ctl).filter(Boolean))].join(" · "),imp:p.reduce((a,i)=>a+i.imp,0),sinImp:p.filter(i=>!i.imp).length,gs:[...new Set(p.map(i=>i.g).filter(Boolean))],its:p,est});
   }
   const conReal=new Set(ctas.map(x=>x.g));
-  return {ce,sap:ctas,ctas,conReal,r27:leer27(raw,avisos),orig:leerPlan(raw.PLAN_ORIGINAL,ce),rev:leerPlan(raw.REV_AGOSTO,ce),anio,per:per||12,em,avisos,peds};
+  return {ce,sap:ctas,ctas,conReal,com:new Map(objs(raw.COMENTARIOS).filter(o=>S(o.comentario)).map(o=>[S(o["grupo ceco"])+"|"+S(o.cuenta),S(o.comentario)])),r27:leer27(raw,avisos),orig:leerPlan(raw.PLAN_ORIGINAL,ce),rev:leerPlan(raw.REV_AGOSTO,ce),anio,per:per||12,em,avisos,peds};
 }
 const EST={ven:{n:"Vencido",c:"bad",o:0},pla:{n:"En plazo",c:"warn",o:1},sig:{n:"Pasa al año próximo",c:"na",o:2}};
 const P=x=>ST.v==="a"?x.pa:x.pm, R=x=>ST.v==="a"?x.ra:x.rm;
@@ -349,8 +355,8 @@ function bullets(rows,click){
 function desvios(rows,mx,col){
   if(!rows.length) return '<div class="empty">Sin cuentas en esta condición.</div>';
   return '<div class="hb">'+rows.map(o=>{const c=[...o.xs].map(x=>({n:nomG(x.g),d:R(x)-P(x)})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
-    const tip=`<b>${esc(o.n)}</b><br>Plan: ${usd(o.p)} · Real: ${usd(o.r)}`+(ST.g==="ALL"?"<br>"+c.slice(0,4).map(x=>`${esc(x.n)}: ${sg(x.d)}`).join("<br>"):"");
-    return `<span class="nm">${esc(o.n)}${o.p?"":'<span class="tag">Sin plan</span>'}<span class="sub2">${esc(o.k)}</span></span><div class="trk" tabindex="0" data-tip="${esc(tip)}"><i class="dv" style="width:${Math.abs(o.d)/mx*100}%;background:var(--${col})"></i></div><div class="vl">${sg(o.d)}<span>${usd(o.r)} / ${usd(o.p)}</span></div>`;}).join("")+"</div>";
+    const tip=`<b>${esc(o.n)}</b><br>Plan: ${usd(o.p)} · Real: ${usd(o.r)}`+(ST.g==="ALL"?"<br>"+c.slice(0,4).map(x=>`${esc(x.n)}: ${sg(x.d)}`).join("<br>"):"")+(notas(o.xs)?"<br>"+notas(o.xs):o.p?"":"<br><br>Sin comentario cargado.");
+    return `<span class="nm" data-tip="${esc(tip)}">${esc(o.n)}${o.p?"":'<span class="tag">Sin plan</span>'}${notas(o.xs)?GLOBO:""}<span class="sub2">${esc(o.k)}</span></span><div class="trk" tabindex="0" data-tip="${esc(tip)}"><i class="dv" style="width:${Math.abs(o.d)/mx*100}%;background:var(--${col})"></i></div><div class="vl">${sg(o.d)}<span>${usd(o.r)} / ${usd(o.p)}</span></div>`;}).join("")+"</div>";
 }
 function render(){
   const v27=ST.y==="27"; $("v26").hidden=v27; $("v27").hidden=!v27; $("fldB").hidden=$("fldV").hidden=v27; opciones();
@@ -385,7 +391,7 @@ function render(){
   const ct=agrupar(a,x=>x.cta).map(o=>({...o,n:o.xs[0].nom})), up=ct.filter(o=>o.d>0.5).sort((x,y)=>y.d-x.d), dn=ct.filter(o=>o.d<-0.5).sort((x,y)=>x.d-y.d);
   const mx=Math.max(1,...ct.map(o=>Math.abs(o.d))), su=suma(up,o=>o.d), sd=suma(dn,o=>o.d);
   $("chUp").innerHTML=desvios(up.slice(0,8),mx,"over"); $("chDn").innerHTML=desvios(dn.slice(0,8),mx,"under");
-  $("nUp").textContent=`${sg(su)} en ${up.length} cuentas`; $("nDn").textContent=`${sg(sd)} en ${dn.length} cuentas`;
+  $("nUp").textContent=`${sg(su)} en ${up.length} ${up.length===1?"cuenta":"cuentas"}`; $("nDn").textContent=`${sg(sd)} en ${dn.length} ${dn.length===1?"cuenta":"cuentas"}`;
   const t3=suma(up.slice(0,3),o=>o.d);
   $("devSub").textContent=up.length>3?`Las tres primeras cuentas (${up.slice(0,3).map(o=>o.n.toLowerCase()).join(", ")}) suman ${usd(t3)} USD de exceso, el ${pct(t3,su)} de los excesos.`:"";
   /* matriz */
@@ -423,7 +429,7 @@ function filas(){const q=nkey(ST.q);return sel().filter(x=>(P(x)||R(x))&&(ST.sol
 function rTab(){
   const f=filas(),p=suma(f,P),r=suma(f,R);
   $("tabSub").textContent=`${f.length} ${f.length===1?"renglón":"renglones"} · ${ST.v==="a"?"acumulado":"mes de "+MES[D.per]} · USD`;
-  $("tab").innerHTML=f.length?`<table><thead><tr><th>Centro</th><th>Clasificación</th><th>Cuenta</th><th class="n">Plan</th><th class="n">Real</th><th class="n">Desvío</th><th class="n">Ejecución</th></tr></thead><tbody>${f.map(x=>{const d=R(x)-P(x);return `<tr><td class="nw">${esc(nomG(x.g))}<div class="sub">${x.g}</div></td><td>${esc(x.clas)}</td><td class="w">${esc(x.nom)}<div class="sub">${x.cta}</div></td><td class="n">${usd(P(x))}</td><td class="n">${usd(R(x))}</td><td class="n ${d>0.5?"o":d<-0.5?"u2":""}">${sg(d)}</td><td class="n">${P(x)?pct(R(x),P(x)):"Sin plan"}</td></tr>`;}).join("")}<tr class="tot"><td colspan="3">Total</td><td class="n">${usd(p)}</td><td class="n">${usd(r)}</td><td class="n">${sg(r-p)}</td><td class="n">${pct(r,p)}</td></tr></tbody></table>`:'<div class="empty">Sin resultados.</div>';
+  $("tab").innerHTML=f.length?`<table><thead><tr><th>Centro</th><th>Clasificación</th><th>Cuenta</th><th class="n">Plan</th><th class="n">Real</th><th class="n">Desvío</th><th class="n">Ejecución</th></tr></thead><tbody>${f.map(x=>{const d=R(x)-P(x);return `<tr><td class="nw">${esc(nomG(x.g))}<div class="sub">${x.g}</div></td><td>${esc(x.clas)}</td><td class="w"${com(x.g,x.cta)||!P(x)?` data-tip="${esc(`<b>${esc(x.nom)}</b> · ${esc(nomG(x.g))}<br>${esc(com(x.g,x.cta)||"Sin plan. Sin comentario cargado.")}`)}"`:""}>${esc(x.nom)}${com(x.g,x.cta)?GLOBO:""}<div class="sub">${x.cta}</div></td><td class="n">${usd(P(x))}</td><td class="n">${usd(R(x))}</td><td class="n ${d>0.5?"o":d<-0.5?"u2":""}">${sg(d)}</td><td class="n">${P(x)?pct(R(x),P(x)):"Sin plan"}</td></tr>`;}).join("")}<tr class="tot"><td colspan="3">Total</td><td class="n">${usd(p)}</td><td class="n">${usd(r)}</td><td class="n">${sg(r-p)}</td><td class="n">${pct(r,p)}</td></tr></tbody></table>`:'<div class="empty">Sin resultados.</div>';
 }
 /* ===== 2027 ===== PLAN27: [grupo, cuenta, mes, recurrente, USD] del archivo Anexo XI, a TC27 */
 const lab=c=>/^711/.test(c), nom27=c=>CUENTAS[c]||NOM27[c]||(D.sap.find(x=>x.cta===c)||{}).nom||"Cuenta "+c;
@@ -476,7 +482,7 @@ function render27(){
 }
 function csv(){
   const n=v=>v.toFixed(2).replace(".",","),t=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
-  const L=[["Grupo CeCo","Centro","Clasificación","Cuenta","Denominación",NB[ST.base],"Real","Desvío"].join(";"),...filas().map(x=>[x.g,t(nomG(x.g)),t(x.clas),x.cta,t(x.nom),n(P(x)),n(R(x)),n(R(x)-P(x))].join(";"))];
+  const L=[["Grupo CeCo","Centro","Clasificación","Cuenta","Denominación",NB[ST.base],"Real","Desvío","Comentario"].join(";"),...filas().map(x=>[x.g,t(nomG(x.g)),t(x.clas),x.cta,t(x.nom),n(P(x)),n(R(x)),n(R(x)-P(x)),t(com(x.g,x.cta))].join(";"))];
   const u=URL.createObjectURL(new Blob(["\ufeff"+L.join("\r\n")],{type:"text/csv;charset=utf-8"})),k=document.createElement("a");k.href=u;k.download=`presupuesto_${D.anio}_${String(D.per).padStart(2,"0")}.csv`;k.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
 const segs={segY:"y",segC:"cz",segB:"base",segV:"v",segMx:"mx",segTab:"solo"};
@@ -485,7 +491,7 @@ $("selG").addEventListener("change",e=>{ST.g=e.target.value;render();});
 for(const id of ["chCen","chCen7"]) $(id).addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;ST.g=ST.g===b.dataset.g?"ALL":b.dataset.g;render();});
 $("q").addEventListener("input",e=>{ST.q=e.target.value;rTab();}); $("btnCsv").addEventListener("click",csv);
 const tip=$("tip"), verTip=(t,x,y)=>{tip.innerHTML=t.dataset.tip;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w/2-8,Math.max(w/2+8,x))+"px";tip.style.top=(y-h-12<4?y+h+22:y-10)+"px";};
-document.addEventListener("pointermove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");t?verTip(t,e.clientX,e.clientY):tip.hidden=true;});
+for(const ev of ["pointermove","pointerdown"]) document.addEventListener(ev,e=>{const t=e.target.closest&&e.target.closest("[data-tip]");t?verTip(t,e.clientX,e.clientY):tip.hidden=true;});
 document.addEventListener("focusin",e=>{const t=e.target.closest("[data-tip]");if(t&&t.matches(":focus-visible")){const r=t.getBoundingClientRect();verTip(t,r.left+r.width/2,r.top);}else tip.hidden=true;});
 function usar(raw,fuente){
   /* si el Apps Script todavía no envía los planes, se toman de la copia embebida */

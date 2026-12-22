@@ -24,6 +24,7 @@ Google Sheets con las pestañas:
 - Una pestaña por grupo (`3000102`, `3000103`, `3000202`, `3000212`, `3000222`, `3000232`, `3000242`, `3000302`) con la bajada completa de SAP pegada en A1.
 - `SOLP`: SolP, INV o Gasto, DETALLE, Pedido, Fecha entrega, Control. Sin importe ni centro: un pedido puede ir a varios centros y cuentas.
 - `OC`: OC, Proveedor, Detalle, Fecha entrega, Control, Importe USD, Grupo CeCo.
+- `COMENTARIOS`: Grupo CeCo, Centro, Cuenta, Denominación, Real USD, Comentario. El comentario aparece al pasar el mouse sobre la cuenta. Sirve para cualquier cuenta, con o sin plan.
 - `Plan Original` y `Rev Agosto26`: una fila por tarea y mes, montos en pesos (SECTOR, CENTRO_COSTO, CUENTA, PERIODO, MONTO).
 
 ## Ejercicio 2027
