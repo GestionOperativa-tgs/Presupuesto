@@ -22,7 +22,7 @@ function doGet() {
   };
   const out = { CECOS: leer('CECOS'), GR55: {}, SOLP: leer('SOLP'), OC: leer('OC'),
     PLAN_ORIGINAL: plan('Plan Original'), REV_AGOSTO: plan('Rev Agosto26'), generado: new Date().toISOString() };
-  // Toda pestaña cuyo nombre sea un número de grupo (7 dígitos) es una bajada GR55
-  ss.getSheets().map(s => s.getName().trim()).filter(n => /^\d{7}$/.test(n)).forEach(n => { out.GR55[n] = leer(n); });
+  // Toda pestaña cuyo nombre sea un número de grupo (7 dígitos) es una bajada GR55; las de 2027 llevan el año adelante: 2027-3000242
+  ss.getSheets().map(s => s.getName().trim()).filter(n => /^(\d{4}-)?\d{7}$/.test(n)).forEach(n => { out.GR55[n] = leer(n); });
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
